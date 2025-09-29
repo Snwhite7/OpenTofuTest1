@@ -1,0 +1,25 @@
+trigger:
+  - main
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+steps:
+  - task: UsePythonVersion@0
+    inputs:
+      versionSpec: '3.x'
+  
+  - script: |
+      curl -L https://github.com/opentofu/opentofu/releases/latest/download/opentofu_$(uname -s | tr '[:upper:]' '[:lower:]')_amd64.zip -o tofu.zip
+      unzip tofu.zip -d /usr/local/bin
+      tofu --version
+    displayName: "Install OpenTofu"
+
+  - script: |
+      tofu init
+      tofu plan -out=tfplan
+    displayName: "Plan"
+
+  - script: |
+      tofu apply -auto-approve tfplan
+    displayName: "Apply"
